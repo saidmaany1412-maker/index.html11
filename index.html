@@ -2446,6 +2446,13 @@
                         if (wStat.notJoinedYet) {
                             return `<td class="py-3.5 px-3 text-center bg-white"><span class="text-xs font-bold text-slate-400">لم يباشر بعد</span></td>`;
                         }
+                        const teacherMonthlyAvg = stats[teacher.id].monthly[monthName] || 0;
+                        const teacherTermAvg = appState.activeSemester === '2'
+                            ? (stats[teacher.id].semester2 || 0)
+                            : (stats[teacher.id].semester1 || 0);
+                        const teacherAnnualAvg = stats[teacher.id].annual || 0;
+                        const termLabel = appState.activeSemester === '2' ? 'الفصل 2' : 'الفصل 1';
+
                         const badgeClass = wStat.pct >= 80
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : wStat.pct >= 50
@@ -2459,6 +2466,11 @@
                                     <div>تم: <span class="font-black text-emerald-700">${wStat.completed}</span></div>
                                     <div>غير مكتمل: <span class="font-black text-rose-700">${wStat.pending}</span></div>
                                     <div>غير مطلوب: <span class="font-black text-amber-800">${wStat.notRequired}</span></div>
+                                </div>
+                                <div class="text-[11px] font-bold text-maroon-950 bg-maroon-50/70 border border-maroon-200/80 rounded-xl px-2.5 py-2 space-y-1 text-right">
+                                    <div>متوسط الشهر (${monthName}): <span class="font-black text-emerald-800">${formatPctText(teacherMonthlyAvg)}</span></div>
+                                    <div>متوسط ${termLabel}: <span class="font-black text-maroon-800">${formatPctText(teacherTermAvg)}</span></div>
+                                    <div>المتوسط السنوي: <span class="font-black text-amber-900">${formatPctText(teacherAnnualAvg)}</span></div>
                                 </div>
                             </td>
                         `;
