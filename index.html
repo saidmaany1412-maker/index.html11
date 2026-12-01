@@ -1057,7 +1057,7 @@
                         const monthTasks = monthName === 'ديسمبر' ? titles.slice(0, 1) : titles;
                         monthTasks.forEach((titleText, tskIdx) => {
                             const taskId = `${wk.id}-task-${idx + 1}-${tskIdx + 1}`;
-                            wk.tasks.push({ id: taskId, title: titleText });
+                            wk.tasks.push({ id: taskId, title: titleText, executionTime: 'خلال الأسبوع' });
                             teachers.forEach((t) => {
                                 yearData.records[`${wk.id}__${taskId}__${t.id}`] = 'not_required';
                             });
@@ -1900,7 +1900,7 @@
                     if (!existing) {
                         const newTaskId = `${wk.id}-task-${Date.now()}-${wIdx}`;
                         wk.tasks = wk.tasks || [];
-                        wk.tasks.push({ id: newTaskId, title: taskTitle });
+                        wk.tasks.push({ id: newTaskId, title: taskTitle, executionTime: 'خلال الأسبوع' });
                         activeTeachers.forEach(t => {
                             yd.records[`${wk.id}__${newTaskId}__${t.id}`] = 'not_required';
                         });
@@ -2329,6 +2329,7 @@
             theadEl.innerHTML = `
                 <tr>
                     <th class="py-3.5 px-3 font-extrabold text-center w-14">م</th>
+                    <th class="py-3.5 px-3 font-extrabold text-center min-w-[150px]">وقت تنفيذ المهمة</th>
                     <th class="py-3.5 px-4 font-extrabold text-right min-w-[240px]">المهمة الدراسية</th>
                     ${teachers.map(teacher => `<th class="py-3.5 px-3 font-extrabold text-center min-w-[130px]">${teacher.name}</th>`).join('')}
                 </tr>
@@ -2337,7 +2338,7 @@
             if (tasks.length === 0) {
                 tbodyEl.innerHTML = `
                     <tr>
-                        <td colspan="${teachers.length + 2}" class="py-8 text-center text-slate-500 font-bold bg-white">
+                        <td colspan="${teachers.length + 3}" class="py-8 text-center text-slate-500 font-bold bg-white">
                             لا توجد مهام مضافة لهذا الأسبوع بعد.
                         </td>
                     </tr>
@@ -2346,7 +2347,32 @@
                 return;
             }
 
+            const taskExecutionOptions = ['خلال الأسبوع', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+
             const taskRowsHtml = tasks.map((task, taskIdx) => {
+                const currentExecutionTime = taskExecutionOptions.includes(task.executionTime)
+                    ? task.executionTime
+                    : 'خلال الأسبوع';
+                const executionOptionsHtml = taskExecutionOptions
+                    .map(opt => `<option value="${opt}" ${opt === currentExecutionTime ? 'selected' : ''}>${opt}</option>`)
+                    .join('');
+
+                const executionCellHtml = isCoordinatorMode()
+                    ? `
+                        <td class="py-2.5 px-2 text-center bg-white">
+                            <select aria-label="وقت تنفيذ المهمة" onchange="updateWeekTaskExecutionTime('${week.id}', '${task.id}', this.value)" class="w-full py-2 px-2 rounded-xl bg-white hover:bg-slate-50 text-maroon-950 border border-slate-300 focus:outline-none focus:border-maroon-800 font-extrabold text-xs cursor-pointer">
+                                ${executionOptionsHtml}
+                            </select>
+                        </td>
+                    `
+                    : `
+                        <td class="py-2.5 px-2 text-center bg-white">
+                            <select aria-label="وقت تنفيذ المهمة" disabled aria-disabled="true" class="w-full py-2 px-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 font-extrabold text-xs opacity-95 cursor-not-allowed">
+                                ${executionOptionsHtml}
+                            </select>
+                        </td>
+                    `;
+
                 const teacherCellsHtml = teachers.map(teacher => {
                     const beforeStart = isWeekBeforeTeacherStart(teacher, week.id, yearData);
                     const status = beforeStart ? 'not_joined' : getCellStatus(teacher.id, week.id, task.id);
@@ -2403,6 +2429,7 @@
                 return `
                     <tr class="bg-white hover:bg-slate-50/60">
                         <td class="py-2.5 px-3 text-center font-bold text-slate-500 bg-white">${taskIdx + 1}</td>
+                        ${executionCellHtml}
                         <td class="py-2.5 px-4 font-extrabold text-slate-800 bg-white">${task.title}</td>
                         ${teacherCellsHtml}
                     </tr>
@@ -2412,19 +2439,13 @@
             const summaryRowHtml = `
                 <tr class="bg-white border-t-2 border-maroon-200">
                     <td class="py-3.5 px-3 text-center font-black text-maroon-900 bg-white"><i class="ph-bold ph-percent"></i></td>
+                    <td class="py-3.5 px-3 text-center text-xs font-extrabold text-slate-500 bg-white">${monthName}</td>
                     <td class="py-3.5 px-4 font-black text-maroon-950 bg-white">ملخص إنجاز الأسبوع لكل معلم</td>
                     ${teachers.map(teacher => {
                         const wStat = stats[teacher.id].weeks[week.id] || { pct: 0, required: 0, completed: 0, pending: 0, notRequired: 0, notJoinedYet: false };
                         if (wStat.notJoinedYet) {
                             return `<td class="py-3.5 px-3 text-center bg-white"><span class="text-xs font-bold text-slate-400">لم يباشر بعد</span></td>`;
                         }
-                        const teacherMonthlyAvg = stats[teacher.id].monthly[monthName] || 0;
-                        const teacherTermAvg = appState.activeSemester === '2'
-                            ? (stats[teacher.id].semester2 || 0)
-                            : (stats[teacher.id].semester1 || 0);
-                        const teacherAnnualAvg = stats[teacher.id].annual || 0;
-                        const termLabel = appState.activeSemester === '2' ? 'الفصل 2' : 'الفصل 1';
-
                         const badgeClass = wStat.pct >= 80
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : wStat.pct >= 50
@@ -2438,11 +2459,6 @@
                                     <div>تم: <span class="font-black text-emerald-700">${wStat.completed}</span></div>
                                     <div>غير مكتمل: <span class="font-black text-rose-700">${wStat.pending}</span></div>
                                     <div>غير مطلوب: <span class="font-black text-amber-800">${wStat.notRequired}</span></div>
-                                </div>
-                                <div class="text-[11px] font-bold text-maroon-950 bg-maroon-50/70 border border-maroon-200/80 rounded-xl px-2.5 py-2 space-y-1 text-right">
-                                    <div>متوسط الشهر (${monthName}): <span class="font-black text-emerald-800">${formatPctText(teacherMonthlyAvg)}</span></div>
-                                    <div>متوسط ${termLabel}: <span class="font-black text-maroon-800">${formatPctText(teacherTermAvg)}</span></div>
-                                    <div>المتوسط السنوي: <span class="font-black text-amber-900">${formatPctText(teacherAnnualAvg)}</span></div>
                                 </div>
                             </td>
                         `;
@@ -2489,6 +2505,19 @@
 
         window.addEventListener('scroll', syncFloatingTeachersBar, { passive: true });
         window.addEventListener('resize', syncFloatingTeachersBar);
+
+        function updateWeekTaskExecutionTime(weekId, taskId, nextTime) {
+            if (!isCoordinatorMode()) return;
+            const allowedOptions = ['خلال الأسبوع', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+            const weekInfo = findWeekById(weekId);
+            if (!weekInfo) return;
+            const task = (weekInfo.week.tasks || []).find(t => t.id === taskId);
+            if (!task) return;
+            task.executionTime = allowedOptions.includes(nextTime) ? nextTime : 'خلال الأسبوع';
+            saveState();
+            renderWeeklyView();
+            showToast(`تم تحديد وقت تنفيذ المهمة: ${task.executionTime}`);
+        }
 
         function getMedalSvgBadge(labelText) {
             return `
@@ -2633,7 +2662,7 @@
 
             lines.forEach((line, i) => {
                 const newTaskId = `${week.id}-task-${Date.now()}-${i}`;
-                week.tasks.push({ id: newTaskId, title: line });
+                week.tasks.push({ id: newTaskId, title: line, executionTime: 'خلال الأسبوع' });
                 teachers.forEach(teacher => {
                     yearData.records[`${week.id}__${newTaskId}__${teacher.id}`] = 'not_required';
                 });
