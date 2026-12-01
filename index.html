@@ -42,6 +42,14 @@
             overflow-x: clip;
         }
 
+        /* السماح للأيقونات الداخلية بالمرور نقراً إلى الزر أو العنصر الأب */
+        button i,
+        button svg,
+        a i,
+        a svg {
+            pointer-events: none;
+        }
+
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -252,13 +260,22 @@
                     <div id="roleSwitcherBox" class="flex items-center bg-maroon-950/70 border border-white/15 rounded-xl px-3 py-1.5 gap-2">
                         <i class="ph-bold ph-shield-check text-amber-300 text-base"></i>
                         <label for="roleModeSelect" class="text-xs font-bold text-maroon-100">وضع الصلاحية:</label>
-                        <select id="roleModeSelect" onchange="changeRoleMode(this.value)" class="bg-transparent text-white text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer">
+                        <select id="roleModeSelect" class="bg-transparent text-white text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer">
                             <option value="coordinator" class="text-slate-900">منسق القسم (تحرير كامل)</option>
                             <option value="teacher" class="text-slate-900">معلم (تعبئة المهام فقط)</option>
                         </select>
                     </div>
 
-                    <button type="button" onclick="openLoginAuthModal(appState.roleMode || 'coordinator')" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <div id="activeTeacherIdentityBox" class="hidden flex items-center bg-amber-400/20 border border-amber-300/40 rounded-xl px-3 py-1.5 gap-2">
+                        <i class="ph-bold ph-user-circle text-amber-300 text-base"></i>
+                        <label for="activeTeacherSelect" class="text-xs font-bold text-amber-100">المعلم الحالي:</label>
+                        <select id="activeTeacherSelect" class="bg-transparent text-white text-xs sm:text-sm font-extrabold focus:outline-none cursor-pointer"></select>
+                        <button type="button" id="btnOpenTeacherPin" data-action="open-teacher-pin" class="bg-amber-300/25 hover:bg-amber-300/40 text-amber-100 border border-amber-300/40 rounded-lg px-2 py-1 text-[11px] font-extrabold cursor-pointer">
+                            تغيير كلمة السر
+                        </button>
+                    </div>
+
+                    <button type="button" data-action="open-login-auth" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
                         <i class="ph-bold ph-key text-amber-300 text-base"></i>
                         <span>تسجيل دخول</span>
                     </button>
@@ -274,52 +291,52 @@
                         </select>
                     </div>
 
-                    <button type="button" id="btnManageTeachers" onclick="openTeachersModal()" class="coord-only-btn flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <button type="button" id="btnManageTeachers" data-action="open-teachers" class="coord-only-btn flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
                         <i class="ph-bold ph-users-three text-amber-300 text-base"></i>
                         <span>المعلمون</span>
                     </button>
 
-                    <button type="button" id="btnQuickRestoreAll" onclick="openQuickRestoreModal()" class="coord-only-btn flex items-center gap-1.5 bg-amber-300 hover:bg-amber-200 text-maroon-950 border border-amber-200 text-xs font-extrabold px-3 py-2 rounded-xl shadow transition cursor-pointer">
+                    <button type="button" id="btnQuickRestoreAll" data-action="open-quick-restore" class="coord-only-btn flex items-center gap-1.5 bg-amber-300 hover:bg-amber-200 text-maroon-950 border border-amber-200 text-xs font-extrabold px-3 py-2 rounded-xl shadow transition cursor-pointer">
                         <i class="ph-bold ph-arrow-counter-clockwise text-base"></i>
                         <span>استعادة المعلمين والمهام</span>
                     </button>
 
-                    <button type="button" id="btnManageTasks" onclick="openAddTaskModal()" class="coord-only-btn flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-maroon-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
+                    <button type="button" id="btnManageTasks" data-action="open-add-task" class="coord-only-btn flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-maroon-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
                         <i class="ph-bold ph-plus-circle text-base"></i>
                         <span>مهام الأسبوع</span>
                     </button>
 
-                    <button type="button" id="btnPastTasksArchive" onclick="openPastTasksArchiveModal()" class="coord-only-btn flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <button type="button" id="btnPastTasksArchive" data-action="open-past-archive" class="coord-only-btn flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
                         <i class="ph-bold ph-clock-counter-clockwise text-amber-300 text-base"></i>
                         <span>سجل المهام السابقة</span>
                     </button>
 
-                    <button type="button" id="btnAddWeek" onclick="openAddWeekModal()" class="coord-only-btn flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <button type="button" id="btnAddWeek" data-action="open-add-week" class="coord-only-btn flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
                         <i class="ph-bold ph-calendar-plus text-amber-300 text-base"></i>
                         <span>إضافة أسبوع</span>
                     </button>
 
-                    <button type="button" id="btnDeleteWeek" onclick="deleteSelectedWeek()" class="coord-only-btn flex items-center gap-1.5 bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 border border-rose-300/40 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <button type="button" id="btnDeleteWeek" data-action="delete-week" class="coord-only-btn flex items-center gap-1.5 bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 border border-rose-300/40 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
                         <i class="ph-bold ph-trash text-rose-200 text-base"></i>
                         <span>حذف أسبوع</span>
                     </button>
 
-                    <button type="button" id="btnDistinctionCerts" onclick="openDistinctionCertificates('monthly')" class="coord-only-btn flex items-center gap-1.5 bg-amber-300/20 hover:bg-amber-300/30 text-amber-200 border border-amber-300/40 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <button type="button" id="btnDistinctionCerts" data-action="open-certs" class="coord-only-btn flex items-center gap-1.5 bg-amber-300/20 hover:bg-amber-300/30 text-amber-200 border border-amber-300/40 text-xs font-extrabold px-3 py-2 rounded-xl transition cursor-pointer">
                         <i class="ph-bold ph-certificate text-base"></i>
                         <span>شهادات التميز</span>
                     </button>
 
-                    <button type="button" id="btnDistinctionBadge" onclick="printDistinctionBadgeDirect('annual')" class="coord-only-btn flex items-center gap-1.5 bg-amber-400/90 hover:bg-amber-300 text-maroon-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow transition cursor-pointer">
+                    <button type="button" id="btnDistinctionBadge" data-action="print-badge" class="coord-only-btn flex items-center gap-1.5 bg-amber-400/90 hover:bg-amber-300 text-maroon-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow transition cursor-pointer">
                         <i class="ph-bold ph-medal text-base"></i>
                         <span>طباعة وسام التميز</span>
                     </button>
 
-                    <button type="button" id="btnPrintPdfTop" onclick="printOfficialReport()" class="coord-only-btn flex items-center gap-1.5 bg-white text-maroon-900 hover:bg-amber-50 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
+                    <button type="button" id="btnPrintPdfTop" data-action="print-report" class="coord-only-btn flex items-center gap-1.5 bg-white text-maroon-900 hover:bg-amber-50 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
                         <i class="ph-bold ph-printer text-base"></i>
                         <span>طباعة PDF</span>
                     </button>
 
-                    <button type="button" id="btnShareLink" onclick="openShareSyncModal()" class="coord-only-btn flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-maroon-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
+                    <button type="button" id="btnShareLink" data-action="open-share" class="coord-only-btn flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-maroon-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
                         <i class="ph-bold ph-share-network text-base"></i>
                         <span>مشاركة مع المعلمين</span>
                     </button>
@@ -805,6 +822,10 @@
             <form onsubmit="verifyCoordinatorPinSubmit(event)" class="p-5 space-y-3.5 bg-white">
                 <label for="verifyLoginUserInput" class="block text-xs font-extrabold text-slate-700">اسم المستخدم (اليوزر):</label>
                 <input id="verifyLoginUserInput" type="text" required placeholder="أدخل اسم المستخدم" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-maroon-800">
+                <div id="verifyTeacherPickerWrap" class="hidden">
+                    <label for="verifyTeacherSelect" class="block text-xs font-extrabold text-slate-700 mb-1">اختر حساب المعلم:</label>
+                    <select id="verifyTeacherSelect" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold text-maroon-900 focus:outline-none focus:border-maroon-800"></select>
+                </div>
                 <label for="verifyPinInput" class="block text-xs font-extrabold text-slate-700">كلمة السر:</label>
                 <input id="verifyPinInput" type="password" required placeholder="••••" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-center tracking-widest focus:outline-none focus:border-maroon-800">
                 <div class="flex items-center justify-between gap-2 pt-1">
@@ -815,6 +836,27 @@
                         <button type="button" onclick="cancelPinPrompt()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">إلغاء</button>
                         <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-maroon-800 hover:bg-maroon-900 text-white cursor-pointer">تسجيل الدخول</button>
                     </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="teacherPinModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-maroon-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="teacherPinModalTitle" class="font-extrabold text-sm">إدارة كلمة سر المعلم</h3>
+                <button type="button" onclick="closeModal('teacherPinModal')" class="text-maroon-200 hover:text-white cursor-pointer">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveTeacherPinSubmit(event)" class="p-5 space-y-3.5 bg-white">
+                <input id="teacherPinTargetId" type="hidden">
+                <p id="teacherPinHintText" class="text-xs font-bold text-slate-600">اختر كلمة سر خاصة بك (4 أرقام أو أحرف على الأقل) لحماية مهامك.</p>
+                <label for="newTeacherPinInput" class="block text-xs font-extrabold text-slate-700">كلمة السر الخاصة بالمعلم:</label>
+                <input id="newTeacherPinInput" type="text" minlength="4" maxlength="16" required placeholder="أدخل كلمة سر خاصة بك" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-extrabold text-maroon-900 focus:outline-none focus:border-maroon-800">
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('teacherPinModal')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">إلغاء</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-maroon-800 hover:bg-maroon-900 text-white cursor-pointer">حفظ كلمة السر</button>
                 </div>
             </form>
         </div>
@@ -1017,6 +1059,132 @@
         let toastTimeout = null;
         let activeCertificateScope = 'monthly';
         let pendingTargetRoleMode = null;
+        let pendingTeacherAuthId = null;
+
+        function generateUniqueDefaultPinForTeacher(teacherId, indexHint = 0) {
+            const str = String(teacherId || indexHint || '1');
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash * 31) + str.charCodeAt(i)) % 8999;
+            }
+            const code = 1000 + ((hash + (indexHint * 137)) % 9000);
+            return String(code);
+        }
+
+        function getTeacherPin(teacherId) {
+            const yd = getCurrentYearData();
+            if (yd && yd.teacherPins && yd.teacherPins[teacherId]) {
+                return String(yd.teacherPins[teacherId]).trim();
+            }
+            if (appState.teacherPins && appState.teacherPins[teacherId]) {
+                return String(appState.teacherPins[teacherId]).trim();
+            }
+            const teachers = getTeachersList();
+            const idx = teachers.findIndex(t => t.id === teacherId);
+            const uniquePin = generateUniqueDefaultPinForTeacher(teacherId, idx >= 0 ? idx + 1 : 1);
+            if (yd) {
+                if (!yd.teacherPins) yd.teacherPins = {};
+                yd.teacherPins[teacherId] = uniquePin;
+            }
+            if (!appState.teacherPins) appState.teacherPins = {};
+            appState.teacherPins[teacherId] = uniquePin;
+            return uniquePin;
+        }
+
+        function isTeacherPinCustomized(teacherId) {
+            const yd = getCurrentYearData();
+            return Boolean(yd && yd.teacherPinCustomized && yd.teacherPinCustomized[teacherId]);
+        }
+
+        function setTeacherPin(teacherId, pinVal) {
+            const cleanPin = String(pinVal || '').trim();
+            if (!cleanPin) return;
+            const yd = getCurrentYearData();
+            if (!yd.teacherPins) yd.teacherPins = {};
+            if (!yd.teacherPinCustomized) yd.teacherPinCustomized = {};
+            yd.teacherPins[teacherId] = cleanPin;
+            yd.teacherPinCustomized[teacherId] = true;
+            if (!appState.teacherPins) appState.teacherPins = {};
+            appState.teacherPins[teacherId] = cleanPin;
+            saveState();
+        }
+
+        function openTeacherPinModal(teacherId, isFirstSetup = false) {
+            const teachers = getTeachersList();
+            const targetId = teacherId || getActiveTeacherId();
+            const teacher = teachers.find(t => t.id === targetId);
+            if (!teacher) return;
+            document.getElementById('teacherPinTargetId').value = teacher.id;
+            document.getElementById('teacherPinModalTitle').textContent = isFirstSetup
+                ? `تعيين كلمة سر شخصية: ${teacher.name}`
+                : `تغيير كلمة سر المعلم: ${teacher.name}`;
+            const hintEl = document.getElementById('teacherPinHintText');
+            if (hintEl) {
+                hintEl.textContent = isFirstSetup
+                    ? 'لأمان حسابك ومنع أي زميل من فتح مهامك، يرجى تعيين كلمة سر خاصة بك الآن:'
+                    : 'أدخل كلمة السر الجديدة الخاصة بك لحماية حسابك:';
+            }
+            const pinInput = document.getElementById('newTeacherPinInput');
+            pinInput.value = isCoordinatorMode() ? getTeacherPin(teacher.id) : '';
+            const modal = document.getElementById('teacherPinModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => pinInput.focus(), 50);
+        }
+
+        function saveTeacherPinSubmit(event) {
+            event.preventDefault();
+            const targetId = document.getElementById('teacherPinTargetId')?.value;
+            const pinVal = (document.getElementById('newTeacherPinInput')?.value || '').trim();
+            if (!targetId || pinVal.length < 4) {
+                showToast('يرجى إدخال كلمة سر من 4 خانات على الأقل');
+                return;
+            }
+            setTeacherPin(targetId, pinVal);
+            closeModal('teacherPinModal');
+            renderTeachersManagementList();
+            showToast('تم حفظ كلمة السر الخاصة بالمعلم بنجاح');
+        }
+
+        function getActiveTeacherId() {
+            const teachers = getTeachersList();
+            if (!teachers || teachers.length === 0) return '';
+            const savedId = appState.activeTeacherId;
+            if (savedId && teachers.some(t => t.id === savedId)) return savedId;
+            const defaultTeacher = teachers.find(t => t.id !== 't-1') || teachers[0];
+            appState.activeTeacherId = defaultTeacher ? defaultTeacher.id : '';
+            return appState.activeTeacherId;
+        }
+
+        function changeActiveTeacherIdentity(teacherId) {
+            const teachers = getTeachersList();
+            const targetTeacher = teachers.find(t => t.id === teacherId);
+            if (!targetTeacher) return;
+            const currentId = getActiveTeacherId();
+            const selectEl = document.getElementById('activeTeacherSelect');
+            if (selectEl && currentId) selectEl.value = currentId;
+
+            pendingTargetRoleMode = 'teacher';
+            pendingTeacherAuthId = targetTeacher.id;
+            const pinModal = document.getElementById('pinPromptModal');
+            const userInput = document.getElementById('verifyLoginUserInput');
+            const teacherPickerWrap = document.getElementById('verifyTeacherPickerWrap');
+            const verifyTeacherSelect = document.getElementById('verifyTeacherSelect');
+            const pinInput = document.getElementById('verifyPinInput');
+            if (pinModal && pinInput) {
+                if (userInput) userInput.value = targetTeacher.name;
+                if (teacherPickerWrap) teacherPickerWrap.classList.remove('hidden');
+                if (verifyTeacherSelect) {
+                    verifyTeacherSelect.innerHTML = teachers
+                        .map(t => `<option value="${t.id}" ${t.id === targetTeacher.id ? 'selected' : ''}>${t.name}</option>`)
+                        .join('');
+                }
+                pinInput.value = '';
+                pinModal.classList.remove('hidden');
+                pinModal.classList.add('flex');
+                setTimeout(() => pinInput.focus(), 50);
+            }
+        }
 
         function safeStorageGet(key) {
             try { return window.localStorage.getItem(key); } catch (_) { return null; }
@@ -1204,7 +1372,9 @@
                         teachers,
                         weeksByMonth,
                         records: (yData.records && typeof yData.records === 'object') ? yData.records : baseYear.records,
-                        weekLockOverrides: (yData.weekLockOverrides && typeof yData.weekLockOverrides === 'object') ? yData.weekLockOverrides : {}
+                        weekLockOverrides: (yData.weekLockOverrides && typeof yData.weekLockOverrides === 'object') ? yData.weekLockOverrides : {},
+                        teacherPins: (yData.teacherPins && typeof yData.teacherPins === 'object') ? yData.teacherPins : {},
+                        teacherPinCustomized: (yData.teacherPinCustomized && typeof yData.teacherPinCustomized === 'object') ? yData.teacherPinCustomized : {}
                     };
                 });
             }
@@ -1212,6 +1382,8 @@
             return {
                 ...fallbackState,
                 roleMode: rawObj.roleMode || fallbackState.roleMode,
+                activeTeacherId: rawObj.activeTeacherId || fallbackState.activeTeacherId || 't-2',
+                teacherPins: (rawObj.teacherPins && typeof rawObj.teacherPins === 'object') ? rawObj.teacherPins : {},
                 currentYear: rawObj.currentYear || fallbackState.currentYear,
                 activeSemester: rawObj.activeSemester || fallbackState.activeSemester,
                 activeTab: rawObj.activeTab || fallbackState.activeTab,
@@ -1608,6 +1780,11 @@
                     showToast('هذه المهمة غير مطلوبة وغير مفعّلة للتعديل في وضع المعلم');
                     return;
                 }
+                const currentTeacherId = getActiveTeacherId();
+                if (!currentTeacherId || teacherId !== currentTeacherId) {
+                    showToast('غير مسموح للمعلم بتعديل مهام زميل آخر؛ يمكنك تعديل مهامك فقط');
+                    return;
+                }
                 const nextTeacherStatus = current === 'completed' ? 'pending' : 'completed';
                 yd.records[key] = nextTeacherStatus;
                 saveState();
@@ -1935,12 +2112,30 @@
 
         function openLoginAuthModal(targetMode = 'coordinator') {
             pendingTargetRoleMode = targetMode === 'teacher' ? 'teacher' : 'coordinator';
+            pendingTeacherAuthId = getActiveTeacherId();
             const pinModal = document.getElementById('pinPromptModal');
             const userInput = document.getElementById('verifyLoginUserInput');
+            const teacherPickerWrap = document.getElementById('verifyTeacherPickerWrap');
+            const verifyTeacherSelect = document.getElementById('verifyTeacherSelect');
             const pinInput = document.getElementById('verifyPinInput');
             if (pinModal && pinInput) {
+                const teachers = getTeachersList();
+                if (teacherPickerWrap) {
+                    teacherPickerWrap.classList.toggle('hidden', pendingTargetRoleMode !== 'teacher');
+                }
+                if (verifyTeacherSelect && pendingTargetRoleMode === 'teacher') {
+                    const selectedTId = pendingTeacherAuthId || (teachers[0] && teachers[0].id) || '';
+                    verifyTeacherSelect.innerHTML = teachers
+                        .map(t => `<option value="${t.id}" ${t.id === selectedTId ? 'selected' : ''}>${t.name}</option>`)
+                        .join('');
+                }
                 if (userInput) {
-                    userInput.value = pendingTargetRoleMode === 'teacher' ? DEFAULT_TEACHER_USER : DEFAULT_COORDINATOR_USER;
+                    if (pendingTargetRoleMode === 'teacher') {
+                        const tObj = teachers.find(t => t.id === (pendingTeacherAuthId || getActiveTeacherId()));
+                        userInput.value = tObj ? tObj.name : DEFAULT_TEACHER_USER;
+                    } else {
+                        userInput.value = DEFAULT_COORDINATOR_USER;
+                    }
                 }
                 pinInput.value = '';
                 pinModal.classList.remove('hidden');
@@ -1973,13 +2168,17 @@
 
         function cancelPinPrompt() {
             pendingTargetRoleMode = null;
+            pendingTeacherAuthId = null;
             closeModal('pinPromptModal');
             const roleSelect = document.getElementById('roleModeSelect');
             if (roleSelect) roleSelect.value = appState.roleMode || 'coordinator';
+            const teacherSelect = document.getElementById('activeTeacherSelect');
+            if (teacherSelect) teacherSelect.value = getActiveTeacherId();
         }
 
         function resetCoordinatorPinAndEnter() {
             pendingTargetRoleMode = null;
+            pendingTeacherAuthId = null;
             appState.coordinatorPin = DEFAULT_COORDINATOR_PIN;
             appState.roleMode = 'coordinator';
             saveState();
@@ -1998,6 +2197,7 @@
                 const validCoordUser = !enteredUser || enteredUser === DEFAULT_COORDINATOR_USER || enteredUser === 'منسق';
                 if (validCoordUser && enteredPin === getActiveCoordinatorPin()) {
                     pendingTargetRoleMode = null;
+                    pendingTeacherAuthId = null;
                     closeModal('pinPromptModal');
                     appState.roleMode = 'coordinator';
                     saveState();
@@ -2006,15 +2206,25 @@
                     return;
                 }
             } else {
-                const validTeacherUser = !enteredUser || enteredUser === DEFAULT_TEACHER_USER || enteredUser === 'معلم';
-                if (validTeacherUser && (enteredPin === DEFAULT_TEACHER_PIN || enteredPin === getActiveCoordinatorPin())) {
+                const teachers = getTeachersList();
+                const pickedSelectId = document.getElementById('verifyTeacherSelect')?.value;
+                const matchedByName = teachers.find(t => t.name.trim().toLowerCase() === enteredUser);
+                const chosenTeacher = teachers.find(t => t.id === (pickedSelectId || (matchedByName && matchedByName.id) || pendingTeacherAuthId || getActiveTeacherId()));
+                const validTeacherUser = Boolean(chosenTeacher) || !enteredUser || enteredUser === DEFAULT_TEACHER_USER || enteredUser === 'معلم';
+                const expectedTeacherPin = chosenTeacher ? getTeacherPin(chosenTeacher.id) : DEFAULT_TEACHER_PIN;
+                if (validTeacherUser && (enteredPin === expectedTeacherPin || enteredPin === getActiveCoordinatorPin())) {
                     pendingTargetRoleMode = null;
+                    pendingTeacherAuthId = null;
                     closeModal('pinPromptModal');
                     appState.roleMode = 'teacher';
+                    if (chosenTeacher) appState.activeTeacherId = chosenTeacher.id;
                     appState.activeTab = 'weekly';
                     saveState();
                     renderAll();
-                    showToast('تم الدخول إلى وضع المعلم');
+                    showToast(`تم الدخول إلى حساب المعلم: ${chosenTeacher ? chosenTeacher.name : 'معلم'}`);
+                    if (chosenTeacher && !isTeacherPinCustomized(chosenTeacher.id)) {
+                        setTimeout(() => openTeacherPinModal(chosenTeacher.id, true), 250);
+                    }
                     return;
                 }
             }
@@ -2106,14 +2316,29 @@
             const roleSelect = document.getElementById('roleModeSelect');
             if (roleSelect) roleSelect.value = coordinator ? 'coordinator' : 'teacher';
 
+            const teacherBox = document.getElementById('activeTeacherIdentityBox');
+            const teacherSelect = document.getElementById('activeTeacherSelect');
+            if (teacherBox) {
+                teacherBox.classList.toggle('hidden', coordinator);
+            }
+            if (!coordinator && teacherSelect) {
+                const teachers = getTeachersList();
+                const currentTeacherId = getActiveTeacherId();
+                teacherSelect.innerHTML = teachers
+                    .map(t => `<option value="${t.id}" ${t.id === currentTeacherId ? 'selected' : ''} class="text-slate-900">${t.name}</option>`)
+                    .join('');
+                if (currentTeacherId) teacherSelect.value = currentTeacherId;
+            }
+
             const statusBadge = document.getElementById('roleStatusBadge');
             if (statusBadge) {
+                const activeTeacher = !coordinator ? getTeachersList().find(t => t.id === getActiveTeacherId()) : null;
                 statusBadge.className = coordinator
                     ? 'inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-full font-bold'
                     : 'inline-flex items-center gap-1 bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2.5 py-1 rounded-full font-bold';
                 statusBadge.innerHTML = coordinator
                     ? '<i class="ph-fill ph-check-circle"></i> صلاحيات المنسق مفعّلة بالكامل'
-                    : '<i class="ph-fill ph-lock-key"></i> وضع المعلم: تعبئة المهام فقط';
+                    : `<i class="ph-fill ph-lock-key"></i> وضع المعلم (${activeTeacher ? activeTeacher.name : 'مهامك فقط'})`;
             }
 
             document.querySelectorAll('.coord-only-btn').forEach(btn => btn.classList.toggle('hidden', !coordinator));
@@ -2329,7 +2554,7 @@
             theadEl.innerHTML = `
                 <tr>
                     <th class="py-3.5 px-3 font-extrabold text-center w-14">م</th>
-                    <th class="py-3.5 px-3 font-extrabold text-center min-w-[150px]">وقت تنفيذ المهمة</th>
+                    <th class="py-3.5 px-3 font-extrabold text-center min-w-[130px]">وقت تنفيذ المهمة</th>
                     <th class="py-3.5 px-4 font-extrabold text-right min-w-[240px]">المهمة الدراسية</th>
                     ${teachers.map(teacher => `<th class="py-3.5 px-3 font-extrabold text-center min-w-[130px]">${teacher.name}</th>`).join('')}
                 </tr>
@@ -2347,28 +2572,22 @@
                 return;
             }
 
-            const taskExecutionOptions = ['خلال الأسبوع', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
-
             const taskRowsHtml = tasks.map((task, taskIdx) => {
-                const currentExecutionTime = taskExecutionOptions.includes(task.executionTime)
-                    ? task.executionTime
-                    : 'خلال الأسبوع';
-                const executionOptionsHtml = taskExecutionOptions
-                    .map(opt => `<option value="${opt}" ${opt === currentExecutionTime ? 'selected' : ''}>${opt}</option>`)
-                    .join('');
-
+                const currentTeacherId = getActiveTeacherId();
+                const allowedTimes = ['خلال الأسبوع', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+                const currentExecTime = allowedTimes.includes(task.executionTime) ? task.executionTime : 'خلال الأسبوع';
                 const executionCellHtml = isCoordinatorMode()
                     ? `
                         <td class="py-2.5 px-2 text-center bg-white">
-                            <select aria-label="وقت تنفيذ المهمة" onchange="updateWeekTaskExecutionTime('${week.id}', '${task.id}', this.value)" class="w-full py-2 px-2 rounded-xl bg-white hover:bg-slate-50 text-maroon-950 border border-slate-300 focus:outline-none focus:border-maroon-800 font-extrabold text-xs cursor-pointer">
-                                ${executionOptionsHtml}
+                            <select aria-label="وقت تنفيذ المهمة" data-exec-week="${week.id}" data-exec-task="${task.id}" onchange="updateWeekTaskExecutionTime('${week.id}', '${task.id}', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-xs font-extrabold text-maroon-900 focus:outline-none focus:border-maroon-800 cursor-pointer">
+                                ${allowedTimes.map(d => `<option value="${d}" ${d === currentExecTime ? 'selected' : ''}>${d}</option>`).join('')}
                             </select>
                         </td>
                     `
                     : `
                         <td class="py-2.5 px-2 text-center bg-white">
-                            <select aria-label="وقت تنفيذ المهمة" disabled aria-disabled="true" class="w-full py-2 px-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 font-extrabold text-xs opacity-95 cursor-not-allowed">
-                                ${executionOptionsHtml}
+                            <select aria-label="وقت تنفيذ المهمة" disabled aria-disabled="true" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-extrabold text-slate-600 opacity-85 cursor-not-allowed">
+                                ${allowedTimes.map(d => `<option value="${d}" ${d === currentExecTime ? 'selected' : ''}>${d}</option>`).join('')}
                             </select>
                         </td>
                     `;
@@ -2376,20 +2595,31 @@
                 const teacherCellsHtml = teachers.map(teacher => {
                     const beforeStart = isWeekBeforeTeacherStart(teacher, week.id, yearData);
                     const status = beforeStart ? 'not_joined' : getCellStatus(teacher.id, week.id, task.id);
-                    if (beforeStart || status === 'not_joined') {
+                    const isOwnTeacherCell = isCoordinatorMode() || teacher.id === currentTeacherId;
+
+                    if (status === 'not_joined') {
                         return `
                             <td class="py-2.5 px-2 text-center bg-white">
-                                <div class="w-full py-2 px-2.5 rounded-xl bg-white text-slate-500 border border-slate-300 font-extrabold text-xs inline-flex items-center justify-center gap-1 cursor-not-allowed">
-                                    <i class="ph-bold ph-lock text-sm"></i>
+                                <span class="w-full py-2 px-2.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs inline-flex items-center justify-center gap-1.5">
                                     <span>لم يباشر بعد</span>
-                                </div>
+                                </span>
                             </td>
                         `;
                     }
                     if (status === 'completed') {
+                        if (!isOwnTeacherCell) {
+                            return `
+                                <td class="py-2.5 px-2 text-center bg-white">
+                                    <button type="button" disabled aria-disabled="true" class="w-full py-2 px-2.5 rounded-xl bg-emerald-50/75 text-emerald-800/80 border border-emerald-200 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 opacity-85 cursor-not-allowed">
+                                        <i class="ph-fill ph-check-circle text-emerald-600 text-base"></i>
+                                        <span>مكتملة</span>
+                                    </button>
+                                </td>
+                            `;
+                        }
                         return `
                             <td class="py-2.5 px-2 text-center bg-white">
-                                <button type="button" onclick="cycleCellStatus('${teacher.id}', '${week.id}', '${task.id}')" class="w-full py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <button type="button" data-cycle-teacher="${teacher.id}" data-cycle-week="${week.id}" data-cycle-task="${task.id}" class="w-full py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
                                     <i class="ph-fill ph-check-circle text-emerald-600 text-base"></i>
                                     <span>مكتملة</span>
                                 </button>
@@ -2409,16 +2639,26 @@
                         }
                         return `
                             <td class="py-2.5 px-2 text-center bg-white">
-                                <button type="button" onclick="cycleCellStatus('${teacher.id}', '${week.id}', '${task.id}')" class="w-full py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <button type="button" data-cycle-teacher="${teacher.id}" data-cycle-week="${week.id}" data-cycle-task="${task.id}" class="w-full py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
                                     <i class="ph-bold ph-minus-circle text-amber-600 text-base"></i>
                                     <span>غير مطلوب</span>
                                 </button>
                             </td>
                         `;
                     }
+                    if (!isOwnTeacherCell) {
+                        return `
+                            <td class="py-2.5 px-2 text-center bg-white">
+                                <button type="button" disabled aria-disabled="true" class="w-full py-2 px-2.5 rounded-xl bg-slate-50 text-slate-500 border border-slate-200 font-bold text-xs inline-flex items-center justify-center gap-1.5 opacity-80 cursor-not-allowed">
+                                    <i class="ph-bold ph-lock text-slate-400 text-sm"></i>
+                                    <span>غير مكتملة</span>
+                                </button>
+                            </td>
+                        `;
+                    }
                     return `
                         <td class="py-2.5 px-2 text-center bg-white">
-                            <button type="button" onclick="cycleCellStatus('${teacher.id}', '${week.id}', '${task.id}')" class="w-full py-2 px-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <button type="button" data-cycle-teacher="${teacher.id}" data-cycle-week="${week.id}" data-cycle-task="${task.id}" class="w-full py-2 px-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
                                 <i class="ph-bold ph-circle text-slate-400 text-base"></i>
                                 <span>غير مكتملة</span>
                             </button>
@@ -2729,9 +2969,14 @@
             listEl.innerHTML = teachers.map((t, i) => `
                 <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                     <span class="text-xs sm:text-sm font-extrabold text-slate-800">${i + 1}. ${t.name}</span>
-                    <button type="button" onclick="deleteTeacher('${t.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">
-                        حذف معلم
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openTeacherPinModal('${t.id}')" class="text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">
+                            كلمة السر (${getTeacherPin(t.id)})
+                        </button>
+                        <button type="button" onclick="deleteTeacher('${t.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">
+                            حذف معلم
+                        </button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -2744,12 +2989,14 @@
             if (!name) return;
             const yd = getCurrentYearData();
             yd.teachers = getTeachersList();
-            yd.teachers.push({ id: `t-${Date.now()}`, name });
+            const newId = `t-${Date.now()}`;
+            yd.teachers.push({ id: newId, name });
+            getTeacherPin(newId);
             saveState();
             nameInput.value = '';
             renderTeachersManagementList();
             renderAll();
-            showToast(`تمت إضافة المعلم "${name}"`);
+            showToast(`تمت إضافة المعلم "${name}" بكلمة سر خاصة: ${getTeacherPin(newId)}`);
         }
 
         function deleteTeacher(teacherId) {
@@ -2932,7 +3179,62 @@
             }
             syncFiltersWithSemester();
             renderAll();
+            bindDirectUiHandlers();
             initCloudSyncListener();
+        }
+
+        function bindDirectUiHandlers() {
+            if (document.__wajbaGlobalBound) return;
+            document.__wajbaGlobalBound = true;
+
+            document.addEventListener('change', function(e) {
+                const target = e.target;
+                if (!target) return;
+                if (target.id === 'roleModeSelect') {
+                    changeRoleMode(target.value);
+                    return;
+                }
+                if (target.id === 'activeTeacherSelect') {
+                    changeActiveTeacherIdentity(target.value);
+                    return;
+                }
+                if (target.matches && target.matches('select[data-exec-week][data-exec-task]')) {
+                    updateWeekTaskExecutionTime(
+                        target.getAttribute('data-exec-week'),
+                        target.getAttribute('data-exec-task'),
+                        target.value
+                    );
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                const el = e.target && e.target.closest ? e.target.closest('button, [data-action], [data-cycle-teacher]') : null;
+                if (!el || el.disabled) return;
+
+                if (el.hasAttribute('data-cycle-teacher')) {
+                    cycleCellStatus(
+                        el.getAttribute('data-cycle-teacher'),
+                        el.getAttribute('data-cycle-week'),
+                        el.getAttribute('data-cycle-task')
+                    );
+                    return;
+                }
+
+                const act = el.getAttribute('data-action');
+                if (!act) return;
+                if (act === 'open-login-auth') openLoginAuthModal(appState.roleMode || 'coordinator');
+                else if (act === 'open-teacher-pin') openTeacherPinModal(getActiveTeacherId(), false);
+                else if (act === 'open-teachers') openTeachersModal();
+                else if (act === 'open-quick-restore') openQuickRestoreModal();
+                else if (act === 'open-add-task') openAddTaskModal();
+                else if (act === 'open-past-archive') openPastTasksArchiveModal();
+                else if (act === 'open-add-week') openAddWeekModal();
+                else if (act === 'delete-week') deleteSelectedWeek();
+                else if (act === 'open-certs') openDistinctionCertificates('monthly');
+                else if (act === 'print-badge') printDistinctionBadgeDirect('annual');
+                else if (act === 'print-report') printOfficialReport();
+                else if (act === 'open-share') openShareSyncModal();
+            });
         }
 
         if (document.readyState === 'loading') {
