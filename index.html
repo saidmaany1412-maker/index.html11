@@ -828,14 +828,9 @@
                 </div>
                 <label for="verifyPinInput" class="block text-xs font-extrabold text-slate-700">كلمة السر:</label>
                 <input id="verifyPinInput" type="password" required placeholder="••••" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-center tracking-widest focus:outline-none focus:border-maroon-800">
-                <div class="flex items-center justify-between gap-2 pt-1">
-                    <button type="button" onclick="resetCoordinatorPinAndEnter()" class="text-[11px] font-extrabold text-maroon-800 hover:underline cursor-pointer">
-                        استعادة دخول المنسق
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="cancelPinPrompt()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">إلغاء</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-maroon-800 hover:bg-maroon-900 text-white cursor-pointer">تسجيل الدخول</button>
-                    </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="cancelPinPrompt()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">إلغاء</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-maroon-800 hover:bg-maroon-900 text-white cursor-pointer">تسجيل الدخول</button>
                 </div>
             </form>
         </div>
@@ -2174,17 +2169,6 @@
             if (roleSelect) roleSelect.value = appState.roleMode || 'coordinator';
             const teacherSelect = document.getElementById('activeTeacherSelect');
             if (teacherSelect) teacherSelect.value = getActiveTeacherId();
-        }
-
-        function resetCoordinatorPinAndEnter() {
-            pendingTargetRoleMode = null;
-            pendingTeacherAuthId = null;
-            appState.coordinatorPin = DEFAULT_COORDINATOR_PIN;
-            appState.roleMode = 'coordinator';
-            saveState();
-            closeModal('pinPromptModal');
-            renderAll();
-            showToast('تمت استعادة وضع منسق القسم بنجاح');
         }
 
         function verifyCoordinatorPinSubmit(event) {
